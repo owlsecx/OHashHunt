@@ -1,60 +1,142 @@
-# 🦉 OHashHunt
+<h1 align="center">🦉 OHashHunt</h1>
+
+<p align="center"><b>Hash Identifier & Wordlist Cracker</b><br/>
+MD4 · MD5 · SHA-1/224/256/384/512 · NTLM · salted</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-Password%20/%20Auth-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OPass-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OHashHunt** — Hash identifier + fast wordlist cracker (MD4/5, SHA-1/224/256/384/512, NTLM, salted) ║
+<p align="center">
+  <a href="https://github.com/owlsecx/OHashHunt/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Crack only hashes you own or have authorisation to test. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OHashHunt — Hash identifier + fast wordlist cracker (MD4/5, SHA-1/224/256/384/512, NTLM, salted). Hash Identifier & Wordlist Cracker Identifies hash types by structure/length and recovers plaintext from a wordlist for the digests it can compute: MD4, MD5, SHA-1, SHA-224/256/384/512 and NTLM (MD4 of UTF-16LE), plus salted md5/sha1/sha256 in hash:salt form. The dictionary is indexed once per algorithm, so a whole hash file is cracked in a single pass over the wordlist.
+> 🔓 **OHashHunt is fully open source.** The complete source code is published in
+> this repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OHashHunt is an offline hash identifier & wordlist cracker written in Go. When a dump lands on my desk I want one answer: what is this hash, and does the wordlist I have already crack it. No GPU farm, no online lookup — just a small static binary that identifies the digest and runs a clean wordlist pass, salted or not. Reports export as txt, Markdown, JSON, CSV or SARIF where applicable, and everything runs as one static binary with no third-party modules.
+
+---
+
+## 💭 Why I built this
+
+When a dump lands on my desk I want one answer: what is this hash, and does the wordlist I have already crack it. No GPU farm, no online lookup — just a small static binary that identifies the digest and runs a clean wordlist pass, salted or not. That is OHashHunt.
+
+— Khaled.s.Haddad
 
 ---
 
 ## ✨ Features
 
-- Identify hash algorithms from digest shape and markers
-- Fast wordlist cracking for MD4/5, SHA family, NTLM and salted forms
-- Compute hashes and process hash files in batch
-- Salt-mode controls for common encoding layouts
-- JSON output for tooling integration
-- Self-test and demo modes for verification
+- **Identify** MD4, MD5, SHA-1/224/256/384/512, NTLM and common salted forms
+- **Wordlist cracking** with optional salt (prefix / suffix)
+- Hash a string across every supported algorithm
+- JSON output for scripting
+- Interactive menu, demo and known-answer self-test
+- Standard library only — one static binary, fully offline
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **Go 1.21+** (stdlib only; `CGO_ENABLED=0`)
+- From source: Go 1.22 or newer (standard library only)
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OHashHunt` from the
+[v1.0 release](https://github.com/owlsecx/OHashHunt/releases/tag/v1.0):
+
+```bash
+chmod +x OHashHunt
+./OHashHunt
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OHashHunt.git
+cd OHashHunt
+go build -o OHashHunt .
+./OHashHunt
+# or install it into your Go bin directory:
+go install github.com/owlsecx/OHashHunt@latest
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-go build -ldflags="-s -w" -o OHashHunt OHashHunt.go
-./OHashHunt --help
-./OHashHunt --identify --hash 5d41402abc4b2a76b9719d911017c592
-./OHashHunt --hashfile hashes.txt --wordlist rockyou.txt
-./OHashHunt --compute --algo sha256 --hash secret
+# identify a hash
+OHashHunt --identify 5f4dcc3b5aa765d61d8327deb882cf99
+
+# every digest of a string
+OHashHunt --compute "correct horse"
+
+# crack one hash against a wordlist
+OHashHunt --hash 5f4dcc3b5aa765d61d8327deb882cf99 --wordlist rockyou.txt
+
+# a file of NTLM hashes, JSON out
+OHashHunt --hashfile dump.txt --wordlist rockyou.txt --algo ntlm --json
 ```
+
+Run `OHashHunt` with no flags for the interactive menu. `--help` lists every flag.
+---
+
+## 🗂️ Project layout
+
+```
+main.go      flags, entry point and JSON output
+ui.go        colours, banner, prompts and tables
+hashes.go    the digest implementations and the algorithm table
+identify.go  hash-type identification
+crack.go     the wordlist cracking loop and salt handling
+tui.go       interactive menu and screens
+help.go      in-app help pages
+selftest.go  known-answer tests and the demo
+```
+
+---
+
+## 🔍 Transparency
+
+OHashHunt is fully open source: the complete code is in this repository, so you can
+read exactly what it does. **No telemetry, no analytics, no licence check-in.**
+It uses only the Go standard library. Verify it yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OHashHunt/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OHashHunt is part of the **OwlSec Toolkit**: 275+ original security and privacy
+tools, shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -62,8 +144,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-**GNU General Public License v3.0** — © 2026 Owlsec LLC
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-This tool is free software: its full source code is published in this repository and you may study, modify and redistribute it under the GPL-3.0.
-
-> Other OwlSec tools are separate, independent programs under their own terms; many remain proprietary.
+Released under the [GNU General Public License v3.0](LICENSE).
