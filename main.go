@@ -33,7 +33,7 @@ const TAGLINE = "Hash Identifier & Wordlist Cracker"
 
 const SUBLINE = "Identify · MD4/5 · SHA-1/224/256/384/512 · NTLM · salted · fast dictionary"
 
-const VERSION = "1.0"
+const VERSION = "2.0.0"
 
 const AUTHOR = "khaled.s.haddad"
 
@@ -93,6 +93,8 @@ func run() int {
 		hash      = fs.String("hash", "", "")
 		hashfile  = fs.String("hashfile", "", "")
 		wordlist  = fs.String("wordlist", "", "")
+		maskFlag  = fs.String("mask", "", "")
+		autoFlag  = fs.Bool("auto", false, "")
 		algoFlag  = fs.String("algo", "", "")
 		saltMode  = fs.String("salt-mode", "both", "")
 		jsonOut   = fs.Bool("json", false, "")
@@ -150,13 +152,6 @@ func run() int {
 	}
 
 	if *hash != "" || *hashfile != "" {
-		if *wordlist == "" {
-			return fail(errors.New("--wordlist is required to crack"))
-		}
-		words, err := loadLines(*wordlist)
-		if err != nil {
-			return fail(err)
-		}
 		var targets []*target
 		if *hash != "" {
 			targets = append(targets, parseTarget(*hash))
@@ -181,7 +176,34 @@ func run() int {
 			chosen = []*algo{a}
 		}
 		sm := strings.ToLower(*saltMode)
-		n := crackBatch(targets, words, chosen, sm, nil)
+
+		// Load any extra words from a wordlist (optional for --auto / --mask).
+		var extra []string
+		if *wordlist != "" {
+			wl, err := loadLines(*wordlist)
+			if err != nil {
+				return fail(err)
+			}
+			extra = wl
+		}
+
+		var n int
+		switch {
+		case *autoFlag:
+			n = autoCrack(targets, chosen, sm, extra, nil)
+		case *maskFlag != "":
+			cand, err := expandMask(*maskFlag, maskCap)
+			if err != nil {
+				return fail(err)
+			}
+			words := append(cand, extra...)
+			n = crackBatch(targets, words, chosen, sm, nil)
+		default:
+			if *wordlist == "" {
+				return fail(errors.New("--wordlist is required to crack (or use --auto / --mask)"))
+			}
+			n = crackBatch(targets, extra, chosen, sm, nil)
+		}
 		if *jsonOut {
 			var out []map[string]string
 			for _, t := range targets {

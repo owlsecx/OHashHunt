@@ -140,6 +140,76 @@ func uiCrackFile() {
 	okMsg(fmt.Sprintf("Cracked %d / %d · %s", n, len(targets), time.Since(start).Round(time.Millisecond)))
 }
 
+func uiAutoCrack() {
+	sectionHeader("Auto-crack (no wordlist needed)")
+	hraw := prompt("hash (or hash:salt)")
+	if hraw == "" {
+		warnMsg("Nothing entered.")
+		return
+	}
+	t := parseTarget(hraw)
+	var extra []string
+	if wl := prompt("extra wordlist (blank = built-ins only)"); wl != "" {
+		if w, err := loadLines(wl); err == nil {
+			extra = w
+		} else {
+			warnMsg(err.Error())
+		}
+	}
+	fmt.Println()
+	info("Built-in dictionary + common masks ...")
+	start := time.Now()
+	autoCrack([]*target{t}, nil, saltBoth, extra, spinner())
+	fmt.Print("\r\033[K")
+	fmt.Println()
+	if t.Plain != "" {
+		okMsg("CRACKED")
+		fmt.Println()
+		table([]string{"Field", "Value"}, [][]string{
+			{"Algorithm", t.Algo},
+			{"Plaintext", col(t.Plain, GRN+B)},
+			{"Hash", t.Hash},
+			{"Time", time.Since(start).Round(time.Millisecond).String()},
+		})
+	} else {
+		errMsg("Not found — try a dedicated wordlist or a wider mask")
+	}
+}
+
+func uiMaskCrack() {
+	sectionHeader("Mask attack")
+	hraw := prompt("hash (or hash:salt)")
+	if hraw == "" {
+		warnMsg("Nothing entered.")
+		return
+	}
+	m := prompt("mask (?l ?u ?d ?s ?a ?h ?H, e.g. ?u?l?l?l?d?d)")
+	cand, err := expandMask(m, maskCap)
+	if err != nil {
+		errMsg(err.Error())
+		return
+	}
+	t := parseTarget(hraw)
+	fmt.Println()
+	info(fmt.Sprintf("Generated %s candidates from mask", humanInt(len(cand))))
+	start := time.Now()
+	crackBatch([]*target{t}, cand, nil, saltBoth, spinner())
+	fmt.Print("\r\033[K")
+	fmt.Println()
+	if t.Plain != "" {
+		okMsg("CRACKED")
+		fmt.Println()
+		table([]string{"Field", "Value"}, [][]string{
+			{"Algorithm", t.Algo},
+			{"Plaintext", col(t.Plain, GRN+B)},
+			{"Hash", t.Hash},
+			{"Time", time.Since(start).Round(time.Millisecond).String()},
+		})
+	} else {
+		errMsg("Not found in the mask keyspace")
+	}
+}
+
 func spinner() func(done, total int) {
 	frames := []rune{'⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'}
 	i := 0
@@ -198,6 +268,8 @@ type menuItem struct {
 
 var menuItems = []menuItem{
 	{"Identify hash", "Guess the type by structure/length", uiIdentify},
+	{"Auto-crack", "Built-in dictionary + masks, no wordlist", uiAutoCrack},
+	{"Mask attack", "Brute-force a hashcat-style mask", uiMaskCrack},
 	{"Crack single hash", "Recover one hash with a wordlist", uiCrackOne},
 	{"Crack hash file", "Batch crack, one pass per algorithm", uiCrackFile},
 	{"Compute digests", "All algorithms of a string (incl. NTLM)", uiCompute},

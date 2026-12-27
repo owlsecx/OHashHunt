@@ -9,11 +9,11 @@ MD4 · MD5 · SHA-1/224/256/384/512 · NTLM · salted</p>
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
   <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 2.0.0"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OHashHunt/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OHashHunt/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -44,6 +44,8 @@ When a dump lands on my desk I want one answer: what is this hash, and does the 
 
 - **Identify** MD4, MD5, SHA-1/224/256/384/512, NTLM and common salted forms
 - **Wordlist cracking** with optional salt (prefix / suffix)
+- **Auto crack** — crack with a built-in dictionary + masks, no wordlist needed (`--auto`)
+- **Mask attack** — brute-force a Hashcat-style mask (`--mask`, charsets `?l ?u ?d ?s ?a ?h ?H`)
 - Hash a string across every supported algorithm
 - JSON output for scripting
 - Interactive menu, demo and known-answer self-test
@@ -61,7 +63,7 @@ When a dump lands on my desk I want one answer: what is this hash, and does the 
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OHashHunt` from the
-[v1.0 release](https://github.com/owlsecx/OHashHunt/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OHashHunt/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OHashHunt
@@ -95,6 +97,12 @@ OHashHunt --hash 5f4dcc3b5aa765d61d8327deb882cf99 --wordlist rockyou.txt
 
 # a file of NTLM hashes, JSON out
 OHashHunt --hashfile dump.txt --wordlist rockyou.txt --algo ntlm --json
+
+# auto crack with no wordlist (built-in dictionary + masks)
+OHashHunt --hash 5f4dcc3b5aa765d61d8327deb882cf99 --auto
+
+# mask attack
+OHashHunt --hash 5f4dcc3b5aa765d61d8327deb882cf99 --mask '?l?l?l?l?d?d'
 ```
 
 Run `OHashHunt` with no flags for the interactive menu. `--help` lists every flag.
